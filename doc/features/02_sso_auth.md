@@ -167,3 +167,13 @@ For each route:
 - [ ] End-user or internal documentation updated
 - [ ] `.env.example` updated (if needed)
 - [ ] Dashboard/Storybook layout and behavior visually validated
+
+## Merchant e-mail confirmation and recovery
+
+Set the Supabase Auth **Site URL** to the canonical deployment origin, then install
+`supabase/email-templates/confirm-signup.html` under **Confirm signup** and
+`supabase/email-templates/reset-password.html` under **Reset password**.
+Deploy the callback changes before switching templates. The templates carry a
+one-time token hash to the server so users can open the link from another browser.
+Existing PKCE e-mail links still require the browser that requested them.
+Keep the application's `/auth/callback` URL in the Supabase redirect allowlist for OAuth and PKCE.

@@ -10,6 +10,7 @@
 
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
+import type { AuthError } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/server"
 import {
     LoginSchema,
@@ -27,6 +28,17 @@ async function getOrigin(): Promise<string> {
     const protocol = host.startsWith("localhost") ? "http" : "https"
     return `${protocol}://${host}`
 }
+
+/** Log provider diagnostics without recording addresses, credentials or URLs. */
+function reportAuthError(operation: string, error: AuthError) {
+    console.error("[auth]", operation, { code: error.code, status: error.status })
+}
+
+function isProviderUnavailable(error: AuthError) {
+    return error.status === 0 || (error.status ?? 0) >= 500
+}
+
+const AUTH_UNAVAILABLE = "Le service de connexion est temporairement indisponible. Réessayez dans quelques minutes."
 
 // ─── OAuth ────────────────────────────────────────────────────────────────────
 
@@ -118,6 +130,8 @@ export async function loginAction(
                 error: "Veuillez confirmer votre adresse e-mail avant de vous connecter.",
             }
         }
+        reportAuthError("login", error)
+        if (isProviderUnavailable(error)) return { error: AUTH_UNAVAILABLE }
         return { error: "Une erreur est survenue. Veuillez réessayer." }
     }
 
@@ -129,8 +143,8 @@ export async function loginAction(
 /**
  * Create a new merchant account with email and password.
  *
- * On success returns `{ data: null }` — the UI should display a
- * "check your inbox" confirmation. No redirect is performed.
+ * Pending e-mail confirmation returns `{ data: null }`. If Supabase
+ * immediately establishes a session, redirect to the dashboard.
  *
  * @param formData - Validated by {@link RegisterSchema}.
  *
@@ -160,27 +174,37 @@ export async function registerAction(
     const supabase = await createClient()
     const origin = await getOrigin()
 
-    let error
+    let signup
     try {
-        ;({ error } = await supabase.auth.signUp({
+        signup = await supabase.auth.signUp({
             email: parsed.data.email,
             password: parsed.data.password,
             options: {
                 emailRedirectTo: `${origin}/auth/callback`,
             },
-        }))
+        })
     } catch {
         return {
             error: "Impossible de contacter le serveur. Vérifiez votre connexion.",
         }
     }
 
+    const { data, error } = signup
     if (error) {
         if (error.code === "user_already_exists") {
             return { error: "Un compte existe déjà pour cette adresse e-mail." }
         }
+        reportAuthError("signup", error)
+        if (error.code === "over_email_send_rate_limit") {
+            return { error: "Trop d’e-mails ont été demandés. Réessayez dans quelques minutes." }
+        }
+        if (isProviderUnavailable(error)) {
+            return { error: AUTH_UNAVAILABLE }
+        }
         return { error: "Inscription échouée. Veuillez réessayer." }
     }
+
+    if (data.session) redirect("/dashboard")
 
     return { data: null }
 }
@@ -219,11 +243,16 @@ export async function forgotPasswordAction(
     const supabase = await createClient()
     const origin = await getOrigin()
 
-    await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-        redirectTo: `${origin}/auth/callback?next=/reset-password`,
-    })
+    try {
+        const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+            redirectTo: `${origin}/auth/callback?next=/reset-password`,
+        })
+        if (error) reportAuthError("password recovery", error)
+    } catch {
+        console.error("[auth] password recovery request failed")
+    }
 
-    // Always return success — never reveal whether the email exists.
+    // Keep the response uniform so delivery failures do not reveal account existence.
     return { data: null }
 }
 
@@ -267,6 +296,9 @@ export async function resetPasswordAction(
             error: "Réinitialisation échouée. Le lien a peut-être expiré.",
         }
     }
+
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "local" })
+    if (signOutError) reportAuthError("password recovery sign-out", signOutError)
 
     redirect("/login?reset=success")
 }

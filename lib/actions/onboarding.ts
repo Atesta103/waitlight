@@ -39,23 +39,11 @@ export async function checkSlugAvailabilityAction(
  * Create the `merchants` and `settings` rows for the authenticated user.
  * Final step of the onboarding wizard.
  *
- * On success, redirects to `/dashboard`. If a merchant row already exists
- * (e.g. duplicate submission), skips creation and redirects directly.
- *
- * **Transaction note:** two sequential inserts with manual rollback — if
- * `settings.insert` fails, the `merchants` row is deleted to stay consistent.
+ * The database creates both rows in one transaction. Repeated submissions
+ * preserve any existing merchant and settings.
  *
  * @param formData - Mapped to {@link OnboardingSchema} before validation.
- * @returns Redirects to `/dashboard` on success.
- *
- * **Errors:**
- * | `error` string | Cause | Postgres code |
- * |---|---|---|
- * | Zod message or `"Données invalides."` | Validation failure | — |
- * | `"Session expirée. Veuillez vous reconnecter."` | No session | — |
- * | `"Ce slug est déjà utilisé. Choisissez-en un autre."` | Slug uniqueness conflict | `23505` |
- * | `"Erreur lors de la création. Veuillez réessayer."` | `merchants.insert` failed | — |
- * | `"Erreur lors de la configuration. Veuillez réessayer."` | `settings.insert` failed (+ rollback) | — |
+ * @returns Redirects to `/dashboard` on success or returns a validation or setup error.
  */
 export async function createMerchantAction(formData: {
     name: string
@@ -94,53 +82,21 @@ export async function createMerchantAction(formData: {
         }
     }
 
-    // Guard: don't create a duplicate merchant row
-    const { data: existing } = await supabase
-        .from("merchants")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle()
-
-    if (existing) {
-        redirect("/dashboard")
-    }
-
-    // Insert merchant row (id = auth.uid() enforced by RLS)
-    const { error: merchantError } = await supabase.from("merchants").insert({
-        id: user.id,
-        name: parsed.data.name,
-        business_type: parsed.data.business_type,
-        slug: parsed.data.slug,
-        is_open: false,
+    const { error } = await supabase.rpc("complete_merchant_onboarding", {
+        p_name: parsed.data.name,
+        p_business_type: parsed.data.business_type,
+        p_slug: parsed.data.slug,
+        p_max_capacity: parsed.data.max_capacity,
+        p_welcome_message: parsed.data.welcome_message ?? null,
+        p_qr_mode: parsed.data.qr_mode,
     })
 
-    if (merchantError) {
-        if (merchantError.code === "23505") {
-            // unique_violation on slug
-            return {
-                error: "Ce slug est déjà utilisé. Choisissez-en un autre.",
-            }
-        }
-        console.error("[createMerchantAction] merchant insert error:", merchantError.message)
-        return { error: "Erreur lors de la création. Veuillez réessayer." }
+    if (error?.code === "23505") {
+        return { error: "Ce slug est déjà utilisé. Choisissez-en un autre." }
     }
-
-    // Insert settings row
-    const { error: settingsError } = await supabase.from("settings").insert({
-        merchant_id: user.id,
-        max_capacity: parsed.data.max_capacity,
-        welcome_message: parsed.data.welcome_message ?? null,
-        qr_regenerated_at: null,
-        qr_mode: parsed.data.qr_mode,
-    })
-
-    if (settingsError) {
-        console.error("[createMerchantAction] settings insert error:", settingsError.message)
-        // Rollback merchant row to keep data consistent
-        await supabase.from("merchants").delete().eq("id", user.id)
-        return {
-            error: "Erreur lors de la configuration. Veuillez réessayer.",
-        }
+    if (error) {
+        console.error("[createMerchantAction] onboarding failed:", error.code)
+        return { error: "Erreur lors de la configuration. Veuillez réessayer." }
     }
 
     redirect("/dashboard")

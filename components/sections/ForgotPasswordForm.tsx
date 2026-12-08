@@ -56,11 +56,12 @@ function ForgotPasswordForm({ action }: ForgotPasswordFormProps) {
                     aria-hidden="true"
                 />
                 <p className="text-base font-medium text-text-primary">
-                    E-mail envoyé&nbsp;!
+                    Demande reçue
                 </p>
                 <p className="max-w-xs text-sm text-text-secondary">
                     Si un compte existe pour cette adresse, vous recevrez un
-                    lien de réinitialisation dans les prochaines minutes.
+                    lien de réinitialisation dans les prochaines minutes. Si le lien
+                    n’arrive pas, vérifiez vos courriers indésirables et réessayez.
                 </p>
                 <Link
                     href="/login"

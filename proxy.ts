@@ -38,8 +38,7 @@ export async function proxy(request: NextRequest) {
     const isAuthPage =
         pathname.startsWith("/login") ||
         pathname.startsWith("/register") ||
-        pathname.startsWith("/forgot-password") ||
-        pathname.startsWith("/reset-password")
+        pathname.startsWith("/forgot-password")
 
     // Stripe webhook must never be redirected — pass through immediately.
     if (pathname.startsWith("/api/webhooks/stripe")) {
@@ -66,7 +65,9 @@ export async function proxy(request: NextRequest) {
         const dashboardUrl = request.nextUrl.clone()
         dashboardUrl.pathname = "/dashboard"
         dashboardUrl.search = ""
-        return NextResponse.redirect(dashboardUrl)
+        const response = NextResponse.redirect(dashboardUrl)
+        for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie)
+        return response
     }
 
     return supabaseResponse
