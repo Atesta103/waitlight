@@ -121,7 +121,7 @@
                   <tr>
                     <td align="left" style="padding-bottom: 28px">
                       <a
-                        href="{{ .ConfirmationURL }}"
+                        href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email"
                         style="
                           display: inline-block;
                           background-color: #4f46e5;
@@ -191,7 +191,7 @@
                     word-break: break-all;
                   "
                 >
-                  {{ .ConfirmationURL }}
+                  {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email
                 </p>
               </td>
             </tr>

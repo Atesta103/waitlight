@@ -156,6 +156,9 @@ _(empty — populate as the project progresses)_
 
 _(empty — populate as the project progresses)_
 
+- [2026-12-08] — Auth — The recovery callback consumes the PKCE code before opening the reset form. Require the established session and let the reset page pass through the proxy.
+- [2026-12-08] — Onboarding — Create merchant and settings in one transaction. Merchant row-level security prevents the caller from deleting the profile as a rollback.
+
 ### Decisions
 
 _(empty — populate as the project progresses)_

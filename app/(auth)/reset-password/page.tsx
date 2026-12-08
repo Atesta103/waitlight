@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
 import { ResetPasswordForm } from "@/components/sections/ResetPasswordForm"
 import { resetPasswordAction } from "@/lib/actions/auth"
+import { requireAuth } from "@/lib/supabase/require-auth"
 
 export const metadata: Metadata = {
     title: "Nouveau mot de passe — WaitLight",
@@ -9,27 +9,9 @@ export const metadata: Metadata = {
         "Choisissez un nouveau mot de passe pour votre compte WaitLight.",
 }
 
-type ResetPasswordPageProps = {
-    searchParams: Promise<Record<string, string | string[] | undefined>>
-}
-
-/**
- * Reset-password page (Server Component).
- * Reached via the e-mail link sent by the forgot-password flow.
- * Delegates UI to the ResetPasswordForm organism; injects the server action.
- *
- * Guards against invalid or missing Supabase `code` query params by
- * redirecting to /login when no code is present.
- */
-export default async function ResetPasswordPage({
-    searchParams,
-}: ResetPasswordPageProps) {
-    const params = await searchParams
-    const code = params?.code
-
-    if (!code) {
-        redirect("/login")
-    }
+/** Render the form after the callback has established a session. */
+export default async function ResetPasswordPage() {
+    await requireAuth()
 
     return (
         <>

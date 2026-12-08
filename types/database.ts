@@ -405,6 +405,17 @@ export type Database = {
                 Returns: boolean
             }
             cleanup_expired_qr_tokens: { Args: never; Returns: number }
+            complete_merchant_onboarding: {
+                Args: {
+                    p_name: string
+                    p_business_type: string
+                    p_slug: string
+                    p_max_capacity: number
+                    p_welcome_message: string | null
+                    p_qr_mode: string
+                }
+                Returns: undefined
+            }
             get_analytics: {
                 Args: { p_merchant_id: string }
                 Returns: {

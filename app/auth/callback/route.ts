@@ -9,13 +9,15 @@
  * - Password reset (magic link)
  * - OAuth provider authentication (Google, Apple)
  *
- * The `code` query param is exchanged for a session cookie via PKCE.
+ * OAuth and older e-mail links use a PKCE code. E-mail templates can send a
+ * token hash directly so the link also works on another device.
  *
  * | Scenario | Query params | Redirect |
  * |---|---|---|
  * | OAuth cancelled | `?error=access_denied` | `/login?error=oauth_cancelled` |
  * | OAuth error | `?error=*` | `/login?error=oauth_error` |
- * | PKCE success | `?code=*` | `{origin}{next}` (default `/dashboard`) |
+ * | Successful confirmation or sign-in | `?code=*` or `?token_hash=*&type=email` | `/dashboard` |
+ * | Successful recovery | Recovery PKCE code or `?token_hash=*&type=recovery` | `/reset-password` |
  * | Invalid/expired code | `?code=*` (exchange fails) | `/login?error=auth_callback_error` |
  * | No code | — | `/login?error=auth_callback_error` |
  *
@@ -25,26 +27,11 @@ import { NextResponse, type NextRequest } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { checkRateLimit } from "@/lib/utils/rate-limit"
 
-/**
- * Auth callback Route Handler.
- *
- * Supabase redirects here after:
- *   - Email confirmation (sign-up)
- *   - Password reset (magic link)
- *   - OAuth provider sign-in (Google, Apple)
- *
- * The `code` query param is exchanged for a session cookie via PKCE.
- * The browser is then redirected to `next` (defaults to /dashboard).
- *
- * Error cases handled:
- *   - `?error=access_denied` — user cancelled the OAuth consent screen
- *   - `?error=*` — any other provider-level OAuth error
- *   - Missing/invalid code — expired link or tampered URL
- */
 export async function GET(request: NextRequest) {
     const { searchParams, origin } = new URL(request.url)
     const code = searchParams.get("code")
-    const next = searchParams.get("next") ?? "/dashboard"
+    const tokenHash = searchParams.get("token_hash")
+    const type = searchParams.get("type")
 
     // ── Rate Limiting ────────────────────────────────────────────────────────
     const ip = request.headers.get("x-forwarded-for") ?? "unknown"
@@ -62,17 +49,32 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(`${origin}/login?error=${errorCode}`)
     }
 
-    // ── PKCE code exchange ──────────────────────────────────────────────────
-    if (code) {
+    if (tokenHash && (type === "email" || type === "recovery")) {
         const supabase = await createClient()
-        const { error } = await supabase.auth.exchangeCodeForSession(code)
+        const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type,
+        })
 
-        if (!error) {
-            // Successful exchange — redirect to the intended destination.
-            return NextResponse.redirect(`${origin}${next}`)
+        if (!error && data.session) {
+            const destination = type === "recovery" ? "/reset-password" : "/dashboard"
+            return NextResponse.redirect(new URL(destination, origin), {
+                headers: { "Referrer-Policy": "no-referrer" },
+            })
+        }
+    } else if (code) {
+        const supabase = await createClient()
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+
+        if (!error && data.session) {
+            const destination = searchParams.get("next") === "/reset-password"
+                ? "/reset-password"
+                : "/dashboard"
+            return NextResponse.redirect(new URL(destination, origin))
         }
     }
 
-    // Invalid or expired code — redirect back to login with an error flag.
-    return NextResponse.redirect(`${origin}/login?error=auth_callback_error`)
+    return NextResponse.redirect(new URL("/login?error=auth_callback_error", origin), {
+        headers: { "Referrer-Policy": "no-referrer" },
+    })
 }
