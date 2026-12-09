@@ -12,7 +12,7 @@ if (typeof window !== "undefined") {
     window.process.env.NEXT_PUBLIC_SUPABASE_URL = "https://dummy.supabase.co"
     window.process.env.STRIPE_SECRET_KEY = "dummy_stripe_key"
 
-    // Polyfill for Dialog (used in headless test environments like Chromatic/JSDOM)
+    // Polyfill for Dialog (used in headless test environments)
     if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
         HTMLDialogElement.prototype.showModal = function() {
             this.setAttribute("open", "");
