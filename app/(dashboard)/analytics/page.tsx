@@ -20,7 +20,7 @@ export default async function AnalyticsPage() {
 
     const analyticsResult = await getAnalyticsAction()
     const initialData =
-        "data" in analyticsResult ? analyticsResult.data : []
+        "data" in analyticsResult ? analyticsResult.data : undefined
 
     // No internal scroll wrapper here (deliberately removed): Analytics is
     // the one dashboard page that scrolls at the page level instead of via a

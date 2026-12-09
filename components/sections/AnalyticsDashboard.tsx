@@ -347,7 +347,7 @@ export function AnalyticsDashboard({ merchantId, initialData }: Props) {
             if ("error" in result) throw new Error(result.error)
             return result.data
         },
-        initialData: period === "all" && initialData?.length ? initialData : undefined,
+        initialData: period === "all" ? initialData : undefined,
         staleTime: 5 * 60_000,
     })
 
