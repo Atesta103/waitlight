@@ -20,7 +20,7 @@ type SlugInputProps = {
 function SlugInput({
     value,
     onChange,
-    baseUrl = "waitlight.app",
+    baseUrl = "waitlight.fr",
     checkAvailability,
     onStatusChange,
     className,
@@ -88,7 +88,7 @@ function SlugInput({
             <Spinner
                 size="sm"
                 className="text-text-secondary"
-                label="Vérification du slug"
+                label="Vérification de l’adresse"
             />
         ),
         available: (
@@ -116,7 +116,7 @@ function SlugInput({
                 htmlFor={id}
                 className="text-sm font-medium text-text-primary"
             >
-                Slug de votre établissement
+                Adresse de votre établissement
             </label>
 
             <div className="flex items-center gap-0">
@@ -156,11 +156,11 @@ function SlugInput({
                     </span>
                 ) : status === "available" ? (
                     <span className="text-feedback-success">
-                        Ce slug est disponible !
+                        Cette adresse est disponible.
                     </span>
                 ) : status === "taken" ? (
                     <span className="text-feedback-error">
-                        Ce slug est déjà pris. Essayez un autre nom.
+                        Cette adresse est déjà utilisée. Essayez un autre nom.
                     </span>
                 ) : (
                     <span className="text-text-secondary">

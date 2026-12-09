@@ -39,7 +39,7 @@ type OnboardingFormProps = {
 
 const STEPS = [
     { label: "Établissement", icon: Store },
-    { label: "Slug", icon: Link },
+    { label: "Adresse publique", icon: Link },
     { label: "Configuration", icon: Settings },
 ] as const
 
@@ -320,7 +320,7 @@ function OnboardingForm({
                                         Nommez votre établissement
                                     </h3>
                                     <Input
-                                        label="Nom du commerce"
+                                        label="Nom de l’établissement"
                                         placeholder="Ex : Boulangerie Martin"
                                         value={data.name}
                                         onChange={(e) =>
@@ -357,10 +357,10 @@ function OnboardingForm({
                             ) : (
                                 <div className="flex flex-col gap-4">
                                     <h3 className="text-lg font-semibold text-text-primary">
-                                        Choisissez votre slug
+                                        Choisissez l’adresse publique
                                     </h3>
                                     <p className="text-sm text-text-secondary">
-                                        C&apos;est l&apos;identifiant unique de votre établissement dans l&apos;URL partagée à vos clients.
+                                        C’est l’adresse que vos clients ouvriront pour rejoindre la file.
                                     </p>
                                     <SlugInput
                                         value={data.slug}

@@ -438,6 +438,17 @@ export type Database = {
                     ticket_count: number
                 }[]
             }
+            get_analytics_wait_before_call: {
+                Args: { p_merchant_id: string; p_period?: string }
+                Returns: {
+                    avg_wait_minutes: number
+                    day_of_week: number
+                    hour: number
+                    ticket_count: number
+                    total_wait_seconds: number
+                    wait_sample_count: number
+                }[]
+            }
             get_position: { Args: { ticket_id: string }; Returns: number }
             nearby_public_merchants: {
                 Args: {

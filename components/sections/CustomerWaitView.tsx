@@ -84,7 +84,7 @@ function CustomerWaitView({
                         <StatusBanner
                             variant="called"
                             title="C'est votre tour !"
-                            description={`${customerName}, présentez-vous au ${wording.serviceDesk}.`}
+                            description={`${customerName}, présentez-vous ${wording.toServiceDesk}.`}
                         />
                     </motion.div>
                 ) : status === "done" ? (

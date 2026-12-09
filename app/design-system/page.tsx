@@ -1207,7 +1207,7 @@ export default function DesignSystemPage() {
                             </div>
                         </SubSection>
 
-                        <SubSection title="StatsPanel">
+                        <SubSection title="StatsPanel — ancien exemple de statistiques">
                             <StatsPanel
                                 servedToday={42}
                                 servedTrend="+12% vs hier"
@@ -1261,22 +1261,22 @@ export default function DesignSystemPage() {
                             <AnalyticsDashboard
                                 merchantId="00000000-0000-0000-0000-000000000001"
                                 initialData={[
-                                    { day_of_week: 1, hour: 11, ticket_count: 18, avg_wait_minutes: 12 },
-                                    { day_of_week: 1, hour: 12, ticket_count: 32, avg_wait_minutes: 15 },
-                                    { day_of_week: 1, hour: 13, ticket_count: 25, avg_wait_minutes: 11 },
-                                    { day_of_week: 1, hour: 18, ticket_count: 22, avg_wait_minutes: 10 },
-                                    { day_of_week: 1, hour: 19, ticket_count: 28, avg_wait_minutes: 13 },
-                                    { day_of_week: 2, hour: 12, ticket_count: 20, avg_wait_minutes: 9 },
-                                    { day_of_week: 2, hour: 13, ticket_count: 15, avg_wait_minutes: 8 },
-                                    { day_of_week: 3, hour: 12, ticket_count: 24, avg_wait_minutes: 14 },
-                                    { day_of_week: 4, hour: 12, ticket_count: 30, avg_wait_minutes: 16 },
-                                    { day_of_week: 4, hour: 19, ticket_count: 19, avg_wait_minutes: 10 },
-                                    { day_of_week: 5, hour: 11, ticket_count: 14, avg_wait_minutes: 7 },
-                                    { day_of_week: 5, hour: 12, ticket_count: 38, avg_wait_minutes: 18 },
-                                    { day_of_week: 5, hour: 13, ticket_count: 29, avg_wait_minutes: 14 },
-                                    { day_of_week: 6, hour: 11, ticket_count: 16, avg_wait_minutes: 9 },
-                                    { day_of_week: 6, hour: 12, ticket_count: 35, avg_wait_minutes: 17 },
-                                    { day_of_week: 0, hour: 12, ticket_count: 10, avg_wait_minutes: 6 },
+                                    { day_of_week: 1, hour: 11, ticket_count: 18, avg_wait_minutes: 12, total_wait_seconds: 12960, wait_sample_count: 18 },
+                                    { day_of_week: 1, hour: 12, ticket_count: 32, avg_wait_minutes: 15, total_wait_seconds: 28800, wait_sample_count: 32 },
+                                    { day_of_week: 1, hour: 13, ticket_count: 25, avg_wait_minutes: 11, total_wait_seconds: 16500, wait_sample_count: 25 },
+                                    { day_of_week: 1, hour: 18, ticket_count: 22, avg_wait_minutes: 10, total_wait_seconds: 13200, wait_sample_count: 22 },
+                                    { day_of_week: 1, hour: 19, ticket_count: 28, avg_wait_minutes: 13, total_wait_seconds: 21840, wait_sample_count: 28 },
+                                    { day_of_week: 2, hour: 12, ticket_count: 20, avg_wait_minutes: 9, total_wait_seconds: 10800, wait_sample_count: 20 },
+                                    { day_of_week: 2, hour: 13, ticket_count: 15, avg_wait_minutes: 8, total_wait_seconds: 7200, wait_sample_count: 15 },
+                                    { day_of_week: 3, hour: 12, ticket_count: 24, avg_wait_minutes: 14, total_wait_seconds: 20160, wait_sample_count: 24 },
+                                    { day_of_week: 4, hour: 12, ticket_count: 30, avg_wait_minutes: 16, total_wait_seconds: 28800, wait_sample_count: 30 },
+                                    { day_of_week: 4, hour: 19, ticket_count: 19, avg_wait_minutes: 10, total_wait_seconds: 11400, wait_sample_count: 19 },
+                                    { day_of_week: 5, hour: 11, ticket_count: 14, avg_wait_minutes: 7, total_wait_seconds: 5880, wait_sample_count: 14 },
+                                    { day_of_week: 5, hour: 12, ticket_count: 38, avg_wait_minutes: 18, total_wait_seconds: 41040, wait_sample_count: 38 },
+                                    { day_of_week: 5, hour: 13, ticket_count: 29, avg_wait_minutes: 14, total_wait_seconds: 24360, wait_sample_count: 29 },
+                                    { day_of_week: 6, hour: 11, ticket_count: 16, avg_wait_minutes: 9, total_wait_seconds: 8640, wait_sample_count: 16 },
+                                    { day_of_week: 6, hour: 12, ticket_count: 35, avg_wait_minutes: 17, total_wait_seconds: 35700, wait_sample_count: 35 },
+                                    { day_of_week: 0, hour: 12, ticket_count: 10, avg_wait_minutes: 6, total_wait_seconds: 3600, wait_sample_count: 10 },
                                 ]}
                             />
                         </SubSection>

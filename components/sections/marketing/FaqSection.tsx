@@ -25,15 +25,15 @@ const FAQ_ITEMS: FaqItem[] = [
     },
     {
         question: "Comment mes clients sont-ils notifiés quand c'est leur tour ?",
-        answer: "Des que c'est leur tour, leur navigateur envoie une notification. Ils peuvent donc s'eloigner du comptoir, faire autre chose, et revenir juste a temps.",
+        answer: "Les clients gardent leur page de suivi ouverte. Au moment de l’appel, le son, la vibration ou la notification dépendent de vos réglages, de leur appareil et des autorisations du navigateur.",
     },
     {
         question: "Puis-je personnaliser l'interface avec mon logo et mes couleurs ?",
-        answer: "Oui, c'est inclus dans le plan. Vous pouvez uploader votre logo, choisir votre couleur principale et votre police. Vos clients voient uniquement votre marque — WaitLight reste invisible.",
+        answer: "Oui, c'est inclus dans le plan. Vous pouvez importer votre logo, choisir votre couleur principale et votre police. La page d’attente reprend les couleurs et le logo de votre établissement.",
     },
     {
         question: "Comment est calculé le temps d'attente estimé ?",
-        answer: "Notre algorithme analyse la cadence de service en temps réel : durée moyenne des derniers passages, nombre de clients en attente, et variations selon les heures de pointe. L'estimation s'affine continuellement tout au long de la journée.",
+        answer: "Waitlight estime le temps restant à partir de la position dans la file et de la cadence observée. Sans données suffisantes, il utilise le délai que vous avez configuré.",
     },
     {
         question: "Puis-je gérer plusieurs établissements ?",
@@ -49,8 +49,6 @@ const FAQ_ITEMS: FaqItem[] = [
  * FaqSection — accordion-style FAQ with native details/summary.
  * Client Component for open/close state.
  */
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
-
 export function FaqSection({ id }: { id?: string }) {
     const [openIndex, setOpenIndex] = useState<number | null>(null)
 
@@ -64,31 +62,23 @@ export function FaqSection({ id }: { id?: string }) {
         >
             <div className="max-w-3xl mx-auto px-6">
                 {/* Header */}
-                <motion.div
+                <div
                     className="text-center mb-16"
-                    initial={{ opacity: 0, y: 28 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-80px" }}
-                    transition={{ duration: 0.65, ease: EASE }}
                 >
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EEF2FF] text-[#4338CA] text-xs font-semibold tracking-wide uppercase mb-5">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-tint text-brand-ink text-xs font-semibold mb-5">
                         FAQ
                     </span>
                     <h2
                         id="faq-heading"
-                        className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-[#111827] mt-1"
+                        className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-text-primary mt-1"
                     >
                         Questions fréquentes
                     </h2>
-                </motion.div>
+                </div>
 
                 {/* Accordion */}
-                <motion.div
+                <div
                     className="divide-y divide-border-default border border-border-default rounded-2xl overflow-hidden"
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
                 >
                     {FAQ_ITEMS.map((item, idx) => (
                         <div key={idx} className="group">
@@ -99,12 +89,12 @@ export function FaqSection({ id }: { id?: string }) {
                                 onClick={() => toggle(idx)}
                                 className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left bg-white hover:bg-[#F9FAFB] transition-colors duration-200"
                             >
-                                <span className="font-semibold text-[#111827] text-sm md:text-base leading-snug">
+                                <span className="font-semibold text-text-primary text-sm md:text-base leading-snug">
                                     {item.question}
                                 </span>
                                 <span
                                     className={cn(
-                                        "flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full text-[#4F46E5] border border-[#C7D2FE] bg-[#EEF2FF] transition-transform duration-200",
+                                        "flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full text-brand-primary-hover border border-brand-tint-border bg-brand-tint transition-transform duration-200",
                                         openIndex === idx && "rotate-45"
                                     )}
                                     aria-hidden="true"
@@ -127,7 +117,7 @@ export function FaqSection({ id }: { id?: string }) {
                                         transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
                                         className="overflow-hidden bg-white"
                                     >
-                                        <div className="px-6 pb-5 text-sm text-[#374151] leading-relaxed">
+                                        <div className="px-6 pb-5 text-sm text-text-body leading-relaxed">
                                             <p>{item.answer}</p>
                                         </div>
                                     </motion.div>
@@ -135,12 +125,12 @@ export function FaqSection({ id }: { id?: string }) {
                             </AnimatePresence>
                         </div>
                     ))}
-                </motion.div>
+                </div>
 
                 {/* Contact nudge */}
-                <p className="mt-8 text-center text-sm text-[#374151]">
+                <p className="mt-8 text-center text-sm text-text-body">
                     Une autre question ?{" "}
-                    <Link href="/contact" className="text-[#4F46E5] font-medium hover:underline">
+                    <Link href="/contact" className="text-brand-primary-hover font-medium hover:underline">
                         Contactez-nous
                     </Link>
                 </p>

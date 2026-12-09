@@ -5,24 +5,36 @@
 
 /* ─── WaitLight Design Tokens ─── */
 
-:root {
+:root,
+.light {
   /* Brand */
-  --color-brand-primary: #6366f1;
-  --color-brand-primary-hover: #4f46e5;
+  --color-brand-primary: #4f46e5;
+  --color-brand-primary-hover: #4338ca;
   --color-brand-secondary: #a5b4fc;
   --color-brand-secondary-hover: #818cf8;
+  --color-brand-ink: #4338ca;
+  --color-brand-ink-strong: #312e81;
+  --color-brand-tint: #eef2ff;
+  --color-brand-tint-hover: #e0e7ff;
+  --color-brand-tint-border: #c7d2fe;
+  --color-ink-panel: #111827;
+  --color-text-body: #374151;
   
   --font-brand: var(--font-inter);
   --radius-brand: 0.5rem;
 
   /* Status */
   --color-status-waiting: #f59e0b;
+  --color-status-waiting-fg: #78350f;
   --color-status-waiting-bg: #fef3c7;
   --color-status-called: #10b981;
+  --color-status-called-fg: #065f46;
   --color-status-called-bg: #d1fae5;
   --color-status-done: #6b7280;
+  --color-status-done-fg: #4b5563;
   --color-status-done-bg: #f3f4f6;
   --color-status-cancelled: #ef4444;
+  --color-status-cancelled-fg: #991b1b;
   --color-status-cancelled-bg: #fee2e2;
 
   /* Surfaces */
@@ -81,9 +93,13 @@
   --color-border-default: #2d3748;
 
   /* Status backgrounds — slightly muted in dark */
+  --color-status-waiting-fg: #fde68a;
   --color-status-waiting-bg: #451a03;
+  --color-status-called-fg: #a7f3d0;
   --color-status-called-bg: #052e16;
+  --color-status-done-fg: #e5e7eb;
   --color-status-done-bg: #1f2937;
+  --color-status-cancelled-fg: #fecaca;
   --color-status-cancelled-bg: #450a0a;
   --color-feedback-error-bg: #450a0a;
   --color-feedback-success-bg: #052e16;
@@ -98,15 +114,26 @@
   --color-brand-primary-hover: var(--color-brand-primary-hover);
   --color-brand-secondary: var(--color-brand-secondary);
   --color-brand-secondary-hover: var(--color-brand-secondary-hover);
+  --color-brand-ink: var(--color-brand-ink);
+  --color-brand-ink-strong: var(--color-brand-ink-strong);
+  --color-brand-tint: var(--color-brand-tint);
+  --color-brand-tint-hover: var(--color-brand-tint-hover);
+  --color-brand-tint-border: var(--color-brand-tint-border);
+  --color-ink-panel: var(--color-ink-panel);
+  --color-text-body: var(--color-text-body);
 
   /* Status */
   --color-status-waiting: var(--color-status-waiting);
+  --color-status-waiting-fg: var(--color-status-waiting-fg);
   --color-status-waiting-bg: var(--color-status-waiting-bg);
   --color-status-called: var(--color-status-called);
+  --color-status-called-fg: var(--color-status-called-fg);
   --color-status-called-bg: var(--color-status-called-bg);
   --color-status-done: var(--color-status-done);
+  --color-status-done-fg: var(--color-status-done-fg);
   --color-status-done-bg: var(--color-status-done-bg);
   --color-status-cancelled: var(--color-status-cancelled);
+  --color-status-cancelled-fg: var(--color-status-cancelled-fg);
   --color-status-cancelled-bg: var(--color-status-cancelled-bg);
 
   /* Surfaces */
@@ -155,35 +182,6 @@
   * {
     border-color: var(--color-border-default);
   }
-}
-
-/* ─── Marketing hero animations ─── */
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-7px); }
-}
-@keyframes float-mid {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-5px); }
-}
-@keyframes float-fast {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-4px); }
-}
-
-.animate-float-slow  { animation: float-slow  3.4s ease-in-out infinite; }
-.animate-float-mid   { animation: float-mid   2.9s ease-in-out infinite; }
-.animate-float-fast  { animation: float-fast  2.4s ease-in-out infinite; }
-
-/* Noise texture overlay — subtle grain for depth */
-.noise-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.022;
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ─── Skeleton shimmer ─── */

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState } from "react"
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import { ChevronLeft, ChevronRight, Settings, QrCode, CheckCircle2, BellRing } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
 import { MerchantDashboardMockup, ClientWidgetMockup } from "@/components/sections/marketing/HeroSection"
@@ -15,11 +15,11 @@ function SetupMockup({ businessName = "Le Bistrot du Coin", brandColor = "#D9770
     const displayPalette = selectedIdx === 0 ? palette : [brandColor, ...palette.filter(c => c !== brandColor)]
 
     return (
-        <div className="pointer-events-none scale-[0.65] sm:scale-[0.85] lg:scale-100 origin-center w-full max-w-[380px] rounded-2xl bg-white shadow-xl border border-[#E5E7EB] overflow-hidden">
-            <div className="bg-[#F8F9FA] px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+        <div className="pointer-events-none scale-[0.65] sm:scale-[0.85] lg:scale-100 origin-center w-full max-w-[380px] rounded-2xl bg-white shadow-xl border border-border-default overflow-hidden">
+            <div className="bg-surface-base px-5 py-4 border-b border-border-default flex items-center justify-between">
                 <div>
-                    <h3 className="text-sm font-bold text-[#111827]">Paramètres de la file</h3>
-                    <p className="text-[10px] text-[#6B7280] mt-0.5">Personnalisez l&apos;expérience de vos clients</p>
+                    <h3 className="text-sm font-bold text-text-primary">Paramètres de la file</h3>
+                    <p className="text-xs text-text-secondary mt-0.5">Personnalisez l&apos;expérience de vos clients</p>
                 </div>
                 <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: `${brandColor}20` }}>
                     <Settings size={16} style={{ color: brandColor }} />
@@ -28,14 +28,14 @@ function SetupMockup({ businessName = "Le Bistrot du Coin", brandColor = "#D9770
 
             <div className="p-5 space-y-5">
                 <div>
-                    <label className="block text-[11px] font-semibold text-[#374151] mb-1.5">Nom de l&apos;établissement</label>
+                    <label className="block text-xs font-semibold text-text-body mb-1.5">Nom de l&apos;établissement</label>
                     <div className="flex rounded-md shadow-sm">
-                        <span className="inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-[#F9FAFB] px-3 text-[#6B7280] sm:text-xs">
+                        <span className="inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-[#F9FAFB] px-3 text-text-secondary sm:text-xs">
                             Nom
                         </span>
                         <input
                             type="text"
-                            className="block w-full min-w-0 flex-1 rounded-none rounded-r-md border border-[#D1D5DB] px-3 py-2 text-xs text-[#111827] sm:text-sm"
+                            className="block w-full min-w-0 flex-1 rounded-none rounded-r-md border border-[#D1D5DB] px-3 py-2 text-xs text-text-primary sm:text-sm"
                             defaultValue={businessName}
                             readOnly
                             tabIndex={-1}
@@ -44,7 +44,7 @@ function SetupMockup({ businessName = "Le Bistrot du Coin", brandColor = "#D9770
                 </div>
 
                 <div>
-                    <label className="block text-[11px] font-semibold text-[#374151] mb-2">Couleur principale</label>
+                    <label className="block text-xs font-semibold text-text-body mb-2">Couleur principale</label>
                     <div className="flex gap-3">
                         {displayPalette.map((color, i) => (
                             <div
@@ -62,7 +62,7 @@ function SetupMockup({ businessName = "Le Bistrot du Coin", brandColor = "#D9770
                 </div>
 
                 <div className="pt-2 flex justify-end gap-3">
-                    <span className="px-3 py-2 bg-white border border-[#D1D5DB] rounded-lg text-xs font-semibold text-[#374151] shadow-sm flex items-center gap-1.5">
+                    <span className="px-3 py-2 bg-white border border-[#D1D5DB] rounded-lg text-xs font-semibold text-text-body shadow-sm flex items-center gap-1.5">
                         <QrCode size={14} />
                         Voir le QR Code
                     </span>
@@ -101,34 +101,34 @@ function WaitMockup({ businessName = "Le Bistrot du Coin" }: { businessName?: st
 function CallMockup({ businessName = "Le Bistrot du Coin", brandColor = "#D97706" }: { businessName?: string; brandColor?: string }) {
     return (
         <div className="pointer-events-none scale-[0.65] sm:scale-[0.85] lg:scale-100 origin-center w-full max-w-[380px]">
-            <div className="w-full rounded-[1rem] bg-white p-4 shadow-xl border border-[#E5E7EB]">
-                <div className="flex justify-between items-center mb-4 pb-3 border-b border-[#E5E7EB]">
+            <div className="w-full rounded-[1rem] bg-white p-4 shadow-xl border border-border-default">
+                <div className="flex justify-between items-center mb-4 pb-3 border-b border-border-default">
                     <div>
-                        <h3 className="text-sm font-bold text-[#111827]">{businessName}</h3>
-                        <p className="text-[10px] text-[#6B7280]">18 personnes en attente</p>
+                        <h3 className="text-sm font-bold text-text-primary">{businessName}</h3>
+                        <p className="text-xs text-text-secondary">18 personnes en attente</p>
                     </div>
-                    <div className="bg-[#DCFCE7] text-[#15803D] px-2 py-1 rounded text-[10px] font-bold">Ouvert</div>
+                    <div className="bg-[#DCFCE7] text-[#15803D] px-2 py-1 rounded text-xs font-bold">Ouvert</div>
                 </div>
 
                 <div className="space-y-2">
-                    <div className="flex items-center justify-between bg-[#F9FAFB] p-3 rounded-lg border border-[#E5E7EB]">
+                    <div className="flex items-center justify-between bg-[#F9FAFB] p-3 rounded-lg border border-border-default">
                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center font-bold text-sm shadow-sm border border-[#E5E7EB]">42</div>
+                            <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center font-bold text-sm shadow-sm border border-border-default">42</div>
                             <div>
-                                <p className="text-xs font-bold text-[#111827]">Thomas D.</p>
-                                <p className="text-[10px] text-[#6B7280]">Attends depuis 8 min</p>
+                                <p className="text-xs font-bold text-text-primary">Thomas D.</p>
+                                <p className="text-xs text-text-secondary">Attends depuis 8 min</p>
                             </div>
                         </div>
-                        <span className="text-white px-3 py-1.5 rounded-md text-[10px] font-bold shadow-sm flex items-center gap-1" style={{ backgroundColor: brandColor }}>
-                            <BellRing size={12} className="animate-pulse" />
+                        <span className="text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-sm flex items-center gap-1" style={{ backgroundColor: brandColor }}>
+                            <BellRing size={12} />
                             Appeler
                         </span>
                     </div>
-                    <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-[#E5E7EB] opacity-60">
+                    <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-border-default opacity-60">
                         <div className="flex items-center gap-3">
                             <div className="w-8 h-8 bg-[#F3F4F6] rounded-full flex items-center justify-center font-bold text-sm">43</div>
                             <div>
-                                <p className="text-xs font-bold text-[#111827]">Marie L.</p>
+                                <p className="text-xs font-bold text-text-primary">Marie L.</p>
                             </div>
                         </div>
                     </div>
@@ -340,111 +340,30 @@ const TARGET_CONTENT = {
     ]
 } as const
 
-/** Duration (ms) each slide stays before auto-advancing */
-const AUTO_PLAY_INTERVAL_MS = 6000
-
 export function FlowCarouselSection({ id }: { id?: string }) {
     const [targetId, setTargetId] = useState<keyof typeof TARGET_CONTENT>("restauration")
     const [currentStep, setCurrentStep] = useState(0)
-    const [direction, setDirection] = useState(0)
-    /** progress 0→1 of the current bar fill (for CSS animation reset) */
-    const [progress, setProgress] = useState(0)
-    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-    const tickRef = useRef(0)
-    const totalTicks = AUTO_PLAY_INTERVAL_MS / 50
-    const sectionRef = useRef<HTMLElement>(null)
-    const isVisibleRef = useRef(false)
-
+    const [direction, setDirection] = useState(1)
+    const reduceMotion = useReducedMotion()
     const FLOW_STEPS = TARGET_CONTENT[targetId]
 
-    const goTo = useCallback((index: number, dir?: number) => {
-        setDirection(dir ?? (index > currentStep ? 1 : -1))
+    function handleManualNav(index: number) {
+        setDirection(index >= currentStep ? 1 : -1)
         setCurrentStep(index)
-        setProgress(0)
-        tickRef.current = 0
-    }, [currentStep])
-
-    const paginate = useCallback((newDirection: number) => {
-        setCurrentStep((prev) => {
-            let next = prev + newDirection
-            if (next < 0) next = FLOW_STEPS.length - 1
-            if (next >= FLOW_STEPS.length) next = 0
-            setDirection(newDirection)
-            setProgress(0)
-            tickRef.current = 0
-            return next
-        })
-    }, [FLOW_STEPS.length])
-
-    const startTimer = useCallback(() => {
-        if (timerRef.current) return
-        timerRef.current = setInterval(() => {
-            tickRef.current += 1
-            const p = Math.min(tickRef.current / totalTicks, 1)
-            setProgress(p)
-            if (p >= 1) {
-                setCurrentStep((prev) => {
-                    const next = (prev + 1) % FLOW_STEPS.length
-                    setDirection(1)
-                    setProgress(0)
-                    tickRef.current = 0
-                    return next
-                })
-            }
-        }, 50)
-    }, [FLOW_STEPS.length, totalTicks])
-
-    const stopTimer = useCallback(() => {
-        if (timerRef.current) {
-            clearInterval(timerRef.current)
-            timerRef.current = null
-        }
-    }, [])
-
-    // IntersectionObserver: start timer when section enters viewport, stop when it leaves
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                isVisibleRef.current = entry.isIntersecting
-                if (entry.isIntersecting) {
-                    startTimer()
-                } else {
-                    stopTimer()
-                }
-            },
-            { threshold: 0.3 }
-        )
-        const el = sectionRef.current
-        if (el) observer.observe(el)
-        return () => {
-            observer.disconnect()
-            stopTimer()
-        }
-    }, [startTimer, stopTimer])
-
-    // Reset and restart timer when targetId changes
-    useEffect(() => {
-        tickRef.current = 0
-        setProgress(0)
-        stopTimer()
-        if (isVisibleRef.current) startTimer()
-    }, [targetId, startTimer, stopTimer])
-
-    const handleTargetChange = (newTarget: keyof typeof TARGET_CONTENT) => {
-        setTargetId(newTarget)
-        setCurrentStep(0)
-        setDirection(1)
-        setProgress(0)
-        tickRef.current = 0
     }
 
-    // When user manually navigates, reset the timer
-    const handleManualNav = useCallback((index: number) => {
-        goTo(index)
-    }, [goTo])
+    function paginate(stepDirection: number) {
+        setDirection(stepDirection)
+        setCurrentStep((previous) => (
+            (previous + stepDirection + FLOW_STEPS.length) % FLOW_STEPS.length
+        ))
+    }
 
-    const handlePrev = useCallback(() => paginate(-1), [paginate])
-    const handleNext = useCallback(() => paginate(1), [paginate])
+    function handleTargetChange(nextTarget: keyof typeof TARGET_CONTENT) {
+        setTargetId(nextTarget)
+        setCurrentStep(0)
+        setDirection(1)
+    }
 
     const stepData = FLOW_STEPS[currentStep]
     const CurrentMockup = stepData.Mockup
@@ -456,33 +375,26 @@ export function FlowCarouselSection({ id }: { id?: string }) {
     const slug = SECTOR_SLUGS[targetId] ?? targetId
 
     return (
-        <section ref={sectionRef} id={id} className="py-24 sm:py-32 bg-white relative overflow-hidden">
+        <section id={id} className="py-24 sm:py-32 bg-white relative overflow-hidden scroll-mt-24">
+            <span id="comment-ca-marche" className="absolute top-0 scroll-mt-24" aria-hidden="true" />
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
-                <motion.div
+                <div
                     className="mx-auto max-w-2xl text-center mb-10"
-                    initial={{ opacity: 0, y: 28 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-80px" }}
-                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
                 >
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EEF2FF] text-[#4338CA] text-xs font-semibold tracking-wide uppercase mb-5">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-tint text-brand-ink text-xs font-semibold mb-5">
                         Démonstration
                     </span>
-                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-[#111827] mt-1">
-                        Un parcours pensé pour l&apos;attente.
+                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-text-primary mt-1">
+                        Comment se passe un passage en file ?
                     </h2>
-                    <p className="mt-4 text-base md:text-lg leading-relaxed text-[#4B5563]">
-                        Voici comment WaitLight organise l&apos;attente, du côté de vos clients comme du côté de votre équipe.
+                    <p className="mt-4 text-base md:text-lg leading-relaxed text-text-body">
+                        Suivez un exemple, du premier scan à l’appel du client.
                     </p>
-                </motion.div>
+                </div>
 
                 {/* Target Tabs */}
-                <motion.div
+                <div
                     className="mb-10"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    transition={{ duration: 0.55, delay: 0.15, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
                 >
                     {/* Mobile: 2×2 grid */}
                     <div className="grid grid-cols-2 gap-2 sm:hidden">
@@ -523,9 +435,9 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                             ))}
                         </div>
                     </div>
-                </motion.div>
+                </div>
 
-                <div className="bg-[#F8F9FA] rounded-[2rem] border border-[#E5E7EB] p-6 sm:p-10 lg:p-12 relative">
+                <div className="bg-surface-base rounded-[2rem] border border-border-default p-6 sm:p-10 lg:p-12 relative">
                     
                     {/* ── Progressive fill bars ── */}
                     <div className="flex items-end gap-1.5 sm:gap-3 mb-8">
@@ -537,26 +449,25 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                                 <button
                                     key={step.id}
                                     onClick={() => handleManualNav(idx)}
-                                    className="group relative flex-1 flex flex-col items-center gap-1 focus-visible:outline-none min-w-0"
+                                    className="group relative flex-1 flex flex-col items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus min-w-0"
                                     aria-label={`Étape ${idx + 1}: ${step.title}`}
                                     aria-current={isActive ? "step" : undefined}
                                 >
                                     {/* Step number — sm+ only */}
                                     <span
-                                        className="hidden sm:block text-[10px] font-semibold tracking-wide mb-0.5 transition-colors"
+                                        className="hidden sm:block text-xs font-semibold mb-0.5 transition-colors"
                                         style={{ color: isActive ? "#111827" : isDone ? brandColor : "#9CA3AF" }}
                                     >
                                         {idx + 1}
                                     </span>
 
                                     {/* Bar track */}
-                                    <div className="relative w-full h-1.5 rounded-full bg-[#E5E7EB] overflow-hidden">
+                                    <div className="relative w-full h-1.5 rounded-full bg-border-default overflow-hidden">
                                         <div
                                             className="absolute inset-y-0 left-0 rounded-full"
                                             style={{
-                                                width: isDone ? "100%" : isActive ? `${progress * 100}%` : "0%",
+                                                width: isDone || isActive ? "100%" : "0%",
                                                 backgroundColor: isDone || isActive ? brandColor : "transparent",
-                                                transition: isActive ? "width 50ms linear" : undefined,
                                             }}
                                         />
                                     </div>
@@ -568,7 +479,7 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                                     />
                                     {/* Desktop: text label */}
                                     <span
-                                        className={cn("hidden sm:block text-[9px] font-bold tracking-wider uppercase mt-1 transition-colors", !isActive && !isDone && "opacity-40")}
+                                        className={cn("hidden sm:block text-xs font-bold mt-1 transition-colors", !isActive && !isDone && "opacity-40")}
                                         style={{ color: step.side === "merchant" ? "#10B981" : brandColor }}
                                     >
                                         {step.side === "merchant" ? "Commerçant" : "Client"}
@@ -589,17 +500,17 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                                     exit={{ opacity: 0, y: -10 }}
                                     transition={{ duration: 0.3 }}
                                 >
-                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest mb-4 bg-white border border-[#E5E7EB] shadow-sm">
+                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold mb-4 bg-white border border-border-default shadow-sm">
                                         {stepData.side === "merchant" ? (
                                             <><span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" /> Côté Marchand</>
                                         ) : (
                                             <><span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brandColor }} /> Côté Client</>
                                         )}
                                     </div>
-                                    <h3 className="text-2xl sm:text-3xl font-black text-[#111827] mb-4">
+                                    <h3 className="text-2xl sm:text-3xl font-black text-text-primary mb-4">
                                         {stepData.title}
                                     </h3>
-                                    <p className="text-[#4B5563] text-lg leading-relaxed">
+                                    <p className="text-text-body text-lg leading-relaxed">
                                         {stepData.description}
                                     </p>
                                 </motion.div>
@@ -608,14 +519,14 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                             {/* Controls */}
                             <div className="flex items-center gap-4 mt-10">
                                 <button 
-                                    onClick={handlePrev}
-                                    className="w-12 h-12 rounded-full border border-[#D1D5DB] flex items-center justify-center text-[#374151] hover:bg-white hover:text-[#111827] hover:shadow-md transition-all"
+                                    onClick={() => paginate(-1)}
+                                    className="w-12 h-12 rounded-full border border-[#D1D5DB] flex items-center justify-center text-text-body hover:bg-white hover:text-text-primary hover:shadow-md transition-all"
                                     aria-label="Étape précédente"
                                 >
                                     <ChevronLeft size={20} />
                                 </button>
                                 <button
-                                    onClick={handleNext}
+                                    onClick={() => paginate(1)}
                                     className="w-12 h-12 rounded-full flex items-center justify-center text-white shadow-md transition-all"
                                     style={{ backgroundColor: brandColor }}
                                     aria-label="Étape suivante"
@@ -630,17 +541,15 @@ export function FlowCarouselSection({ id }: { id?: string }) {
                             className="flex relative w-full h-[280px] sm:h-[380px] lg:h-[450px] items-center justify-center rounded-[1.5rem] overflow-hidden order-1 lg:order-2 pointer-events-none select-none transition-colors duration-500"
                             style={{ backgroundColor: colorLight, border: `1px solid ${colorBorder}` }}
                         >
-                            {/* Decorative background circle */}
-                            <div className="absolute w-[300px] h-[300px] rounded-full bg-white/40 blur-3xl" />
                             
                             <AnimatePresence mode="popLayout" initial={false} custom={direction}>
                                 <motion.div
                                     key={`${targetId}-${currentStep}`}
                                     custom={direction}
-                                    initial={{ x: direction > 0 ? 100 : -100, opacity: 0, scale: 0.95 }}
-                                    animate={{ x: 0, opacity: 1, scale: 1 }}
-                                    exit={{ x: direction < 0 ? 100 : -100, opacity: 0, scale: 0.95 }}
-                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                    initial={reduceMotion ? false : { x: direction * 24, opacity: 0 }}
+                                    animate={{ x: 0, opacity: 1 }}
+                                    exit={reduceMotion ? undefined : { x: -direction * 24, opacity: 0 }}
+                                    transition={{ duration: reduceMotion ? 0 : 0.2 }}
                                     className="relative z-10 flex items-center justify-center w-full h-full"
                                 >
                                     <CurrentMockup businessName={businessName} slug={slug} brandColor={brandColor} />

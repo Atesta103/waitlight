@@ -11,7 +11,7 @@ import { MarketingFooter } from "@/components/sections/marketing/MarketingFooter
 export const metadata: Metadata = {
     title: "WaitLight, la file d'attente digitale pour votre commerce",
     description:
-        "Faites de l'attente une expérience. WaitLight est le logiciel de file d'attente digitale pour restaurants, cliniques, SAV et événements. Scan, attente libre, notification.",
+        "Gérez une file d’attente par QR code pour votre commerce, votre clinique ou votre événement. Vos clients suivent leur place dans leur navigateur.",
     keywords: [
         "file d'attente digitale",
         "logiciel file d'attente",
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
         "virtual queue",
     ],
     openGraph: {
-        title: "WaitLight, l'attente devient un plaisir.",
+        title: "WaitLight — Votre file d’attente par QR code",
         description:
-            "File d'attente digitale par QR Code. Zéro installation, notifications en temps réel, marque blanche.",
+            "Vos clients scannent un QR code et suivent leur place dans le navigateur.",
         type: "website",
         siteName: "WaitLight",
         locale: "fr_FR",
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "WaitLight, l'attente devient un plaisir.",
-        description: "File d'attente digitale par QR Code. Zéro installation, notifications en temps réel.",
+        title: "WaitLight — Votre file d’attente par QR code",
+        description: "Vos clients scannent un QR code et suivent leur place dans le navigateur.",
         images: ["/api/og"],
     },
     alternates: {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
     return (
-        <main className="light min-h-screen bg-[#F8F9FA] text-[#111827]">
+        <main className="light min-h-screen bg-surface-base text-text-primary">
             <MarketingNav />
             <HeroSection id="hero" />
             <BentoFeaturesGrid id="fonctionnalites" />

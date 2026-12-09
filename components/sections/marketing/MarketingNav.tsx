@@ -62,7 +62,7 @@ export function MarketingNav() {
                     aria-label="Ouvrir le menu"
                     aria-expanded={isMenuOpen}
                     onClick={() => setIsMenuOpen((prev) => !prev)}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-[#111827] transition-colors hover:bg-white"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/75 text-text-primary transition-colors hover:bg-white"
                 >
                     {isMenuOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
                 </button>
@@ -95,7 +95,7 @@ export function MarketingNav() {
                                 type="button"
                                 aria-label="Fermer"
                                 onClick={closeMenu}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D1D5DB] text-[#111827] hover:bg-[#F3F4F6]"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D1D5DB] text-text-primary hover:bg-[#F3F4F6]"
                             >
                                 <X size={16} aria-hidden="true" />
                             </button>
@@ -107,22 +107,22 @@ export function MarketingNav() {
                                     key={link.href}
                                     href={link.href}
                                     onClick={closeMenu}
-                                    className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F3F4F6]"
+                                    className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-[#F3F4F6]"
                                 >
                                     {link.label}
-                                    <ChevronRight size={15} aria-hidden="true" className="text-[#6B7280]" />
+                                    <ChevronRight size={15} aria-hidden="true" className="text-text-secondary" />
                                 </a>
                             ))}
                         </nav>
 
-                        <div className="mt-6 rounded-xl bg-[#EEF2FF] p-4">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-[#4338CA]">
+                        <div className="mt-6 rounded-xl bg-brand-tint p-4">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">
                                 Vous êtes client ?
                             </p>
                             <Link
                                 href="/retrouver"
                                 onClick={closeMenu}
-                                className="mt-2 flex items-center justify-between text-sm font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+                                className="mt-2 flex items-center justify-between text-sm font-semibold text-brand-primary-hover hover:text-brand-ink"
                             >
                                 Retrouver ma file d&apos;attente
                                 <ChevronRight size={15} aria-hidden="true" />
@@ -130,7 +130,7 @@ export function MarketingNav() {
                             <Link
                                 href="/carte"
                                 onClick={closeMenu}
-                                className="mt-2 flex items-center justify-between text-sm font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+                                className="mt-2 flex items-center justify-between text-sm font-semibold text-brand-primary-hover hover:text-brand-ink"
                             >
                                 Trouver un commerce près de moi
                                 <ChevronRight size={15} aria-hidden="true" />
@@ -141,14 +141,14 @@ export function MarketingNav() {
                             <Link
                                 href="/login"
                                 onClick={closeMenu}
-                                className="inline-flex h-11 items-center justify-center rounded-xl bg-[#6366F1] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#4F46E5]"
+                                className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover"
                             >
                                 Se connecter
                             </Link>
                             <Link
                                 href="/register"
                                 onClick={closeMenu}
-                                className="inline-flex h-11 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F3F4F6]"
+                                className="inline-flex h-11 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-[#F3F4F6]"
                             >
                                 Demarrer
                             </Link>
@@ -158,7 +158,7 @@ export function MarketingNav() {
                             <Link
                                 href="/contact"
                                 onClick={closeMenu}
-                                className="text-sm font-medium text-[#374151] hover:text-[#111827]"
+                                className="text-sm font-medium text-text-body hover:text-text-primary"
                             >
                                 Contact & support
                             </Link>

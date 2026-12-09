@@ -5,22 +5,22 @@ import type { ReactNode } from "react"
 const statusConfig = {
     waiting: {
         label: "En attente",
-        className: "bg-status-waiting-bg text-status-waiting",
+        className: "bg-status-waiting-bg text-status-waiting-fg",
         icon: Clock,
     },
     called: {
         label: "Appelé",
-        className: "bg-status-called-bg text-status-called",
+        className: "bg-status-called-bg text-status-called-fg",
         icon: PhoneCall,
     },
     done: {
         label: "Terminé",
-        className: "bg-status-done-bg text-status-done",
+        className: "bg-status-done-bg text-status-done-fg",
         icon: CheckCircle2,
     },
     cancelled: {
         label: "Annulé",
-        className: "bg-status-cancelled-bg text-status-cancelled",
+        className: "bg-status-cancelled-bg text-status-cancelled-fg",
         icon: XCircle,
     },
 } as const
