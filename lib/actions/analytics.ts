@@ -1,68 +1,38 @@
-/**
- * @module actions/analytics
- * @category Actions
- *
- * Server Actions for flow prediction & analytics (Feature 08).
- * All queries enforce `merchant_id = auth.uid()` via the RPC — cross-tenant
- * leakage is impossible even without a materialized-view RLS policy.
- */
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import type { Database } from "@/types/database"
 
-export type AnalyticsRow = {
-    day_of_week: number // 0=Sunday … 6=Saturday
-    hour: number // 0–23
-    ticket_count: number
+type AnalyticsRpcRow = Database["public"]["Functions"]["get_analytics_wait_before_call"]["Returns"][number]
+
+export type AnalyticsRow = Omit<AnalyticsRpcRow, "avg_wait_minutes"> & {
     avg_wait_minutes: number | null
 }
 
-export type DateRangeInput = {
-    start: string | null // ISO timestamp or null for "all time"
-    end: string | null
-}
+export type AnalyticsPeriod = "seven_days" | "month" | "three_months" | "all"
 
-/**
- * Fetch pre-aggregated analytics for the authenticated merchant.
- *
- * - When `range` is omitted or both values are null → queries the
- *   `merchant_analytics_view` materialized view (full history, very fast).
- * - When `range` has date values → calls `get_analytics_range` which queries
- *   `queue_items` directly so date filtering is applied.
- *
- * Returns at most ~168 rows (7 days × 24 hours).
- *
- * **Errors:**
- * | `error` string | Cause |
- * |---|---|
- * | `"Session expirée. Veuillez vous reconnecter."` | No authenticated user |
- * | `"Impossible de charger les statistiques."` | RPC failed |
- */
 export async function getAnalyticsAction(
-    range?: DateRangeInput,
+    period: AnalyticsPeriod = "all",
 ): Promise<{ data: AnalyticsRow[] } | { error: string }> {
+    if (period !== "seven_days" && period !== "month" && period !== "three_months" && period !== "all") {
+        return { error: "Cette période n’est pas disponible." }
+    }
+
     const supabase = await createClient()
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
+    const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
         return { error: "Session expirée. Veuillez vous reconnecter." }
     }
 
-    // Call the `get_analytics_range` RPC (Remote Procedure Call) — a PostgreSQL function
-    // executed server-side that enforces row-level security (RLS) automatically.
-    // The RPC filters results by merchant_id = auth.uid(), so no cross-tenant data leaks.
-    // If range dates are omitted (null), the RPC returns full historical analytics.
-    const { data, error } = await supabase.rpc("get_analytics_range", {
+    const { data, error } = await supabase.rpc("get_analytics_wait_before_call", {
         p_merchant_id: user.id,
-        p_start: range?.start ?? undefined,
-        p_end: range?.end ?? undefined,
+        p_period: period,
     })
 
     if (error) {
         return { error: "Impossible de charger les statistiques." }
     }
 
-    return { data: (data as AnalyticsRow[]) ?? [] }
+    return { data: data ?? [] }
 }

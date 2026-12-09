@@ -7,6 +7,7 @@ import {
     buildCsvContent,
     DAY_LABELS_FULL,
     HOURS,
+    getParisWeekday,
 } from "@/lib/utils/analytics"
 import type { AnalyticsRow } from "@/lib/actions/analytics"
 
@@ -19,7 +20,14 @@ const row = (
     hour: number,
     ticket_count: number,
     avg_wait_minutes: number | null = null,
-): AnalyticsRow => ({ day_of_week, hour, ticket_count, avg_wait_minutes })
+): AnalyticsRow => ({
+    day_of_week,
+    hour,
+    ticket_count,
+    avg_wait_minutes,
+    total_wait_seconds: avg_wait_minutes == null ? 0 : avg_wait_minutes * ticket_count * 60,
+    wait_sample_count: avg_wait_minutes == null ? 0 : ticket_count,
+})
 
 // ---------------------------------------------------------------------------
 // computeTotalTickets
@@ -63,15 +71,14 @@ describe("computeAvgWait", () => {
         expect(computeAvgWait([row(1, 10, 5, 8)])).toBe(8)
     })
 
-    it("averages multiple rows", () => {
-        const rows = [row(1, 10, 3, 10), row(2, 11, 5, 20)]
-        expect(computeAvgWait(rows)).toBe(15)
+    it("weights each slot by the number of tickets with an observed wait", () => {
+        const rows = [row(1, 10, 1, 10), row(2, 11, 9, 30)]
+        expect(computeAvgWait(rows)).toBe(28)
     })
 
     it("ignores rows with null avg_wait_minutes", () => {
         const rows = [row(1, 10, 3, 10), row(2, 11, 5, null), row(3, 12, 2, 20)]
-        // (10 + 20) / 2 = 15
-        expect(computeAvgWait(rows)).toBe(15)
+        expect(computeAvgWait(rows)).toBe(14)
     })
 
     it("rounds the result to nearest minute", () => {
@@ -179,7 +186,7 @@ describe("buildCsvContent", () => {
 
     it("includes the header row", () => {
         const csv = buildCsvContent([])
-        expect(csv).toContain("jour_semaine;heure;tickets;attente_moy_min")
+        expect(csv).toContain("jour_semaine;heure_paris;tickets_termines;attente_moy_avant_appel_min")
     })
 
     it("outputs one data line per row", () => {
@@ -219,5 +226,13 @@ describe("buildCsvContent", () => {
         const lines = csv.split("\n")
         expect(lines).toHaveLength(2)
         expect(lines[1]).toBe("")
+    })
+})
+
+
+describe("getParisWeekday", () => {
+    it("uses Sunday as index zero and follows the summer midnight in Paris", () => {
+        expect(getParisWeekday(new Date("2026-07-12T21:59:59Z"))).toBe(0)
+        expect(getParisWeekday(new Date("2026-07-12T22:00:00Z"))).toBe(1)
     })
 })

@@ -16,7 +16,7 @@ import { Download, BarChart2 } from "lucide-react"
 import { cn } from "@/lib/utils/cn"
 import { EmptyState } from "@/components/composed/EmptyState"
 import { Skeleton } from "@/components/ui/Skeleton"
-import { getAnalyticsAction, type AnalyticsRow, type DateRangeInput } from "@/lib/actions/analytics"
+import { getAnalyticsAction, type AnalyticsRow, type AnalyticsPeriod } from "@/lib/actions/analytics"
 import { fadeIn } from "@/lib/utils/motion"
 import {
     DAY_LABELS,
@@ -27,36 +27,17 @@ import {
     computeTotalTickets,
     computeAvgWait,
     computeBusiestSlot,
+    getParisWeekday,
 } from "@/lib/utils/analytics"
 
 // ─── Date range presets ───────────────────────────────────────────────────────
 
-type RangePreset = {
-    label: string
-    range: DateRangeInput
-}
-
-function buildPresets(): RangePreset[] {
-    const now = new Date()
-    const startOf = (d: Date) => {
-        d.setHours(0, 0, 0, 0)
-        return d
-    }
-
-    const minus7 = startOf(new Date(now))
-    minus7.setDate(minus7.getDate() - 7)
-
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-
-    const minus3m = new Date(now.getFullYear(), now.getMonth() - 3, 1)
-
-    return [
-        { label: "7 derniers jours", range: { start: minus7.toISOString(), end: now.toISOString() } },
-        { label: "Ce mois", range: { start: startOfMonth.toISOString(), end: now.toISOString() } },
-        { label: "3 derniers mois", range: { start: minus3m.toISOString(), end: now.toISOString() } },
-        { label: "Tout l'historique", range: { start: null, end: null } },
-    ]
-}
+const PERIODS: { label: string; value: AnalyticsPeriod }[] = [
+    { label: "7 derniers jours", value: "seven_days" },
+    { label: "Ce mois", value: "month" },
+    { label: "3 derniers mois", value: "three_months" },
+    { label: "Tout l’historique", value: "all" },
+]
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -227,7 +208,7 @@ function Heatmap({ rows, maxCount }: HeatmapProps) {
                                     key={`${d}-${h}`}
                                     title={
                                         cell
-                                            ? `${DAY_LABELS_FULL[d]} ${h}h — ${count} ticket${count !== 1 ? "s" : ""}${cell.avg_wait_minutes != null ? `, attente moy. ${cell.avg_wait_minutes} min` : ""}`
+                                            ? `${DAY_LABELS_FULL[d]} ${h}h — ${count} ticket${count !== 1 ? "s" : ""}${cell.avg_wait_minutes != null ? `, attente moy. avant appel ${cell.avg_wait_minutes} min` : ""}`
                                             : `${DAY_LABELS_FULL[d]} ${h}h — 0 ticket`
                                     }
                                     className="rounded-sm h-5 transition-transform hover:scale-110 hover:shadow-sm"
@@ -273,13 +254,13 @@ function RushCurve({ rows, selectedDay, maxCount }: RushCurveProps) {
                 table sizing algorithm) — putting sr-only on a wrapping div
                 instead reliably clips both. */}
             <div className="sr-only">
-            <table className="table-fixed" aria-label={`Courbe de rush pour ${DAY_LABELS_FULL[selectedDay]}`}>
+            <table className="table-fixed" aria-label={`Tickets par heure pour ${DAY_LABELS_FULL[selectedDay]}`}>
                 <caption>Volume de tickets par heure</caption>
                 <thead>
                     <tr>
                         <th scope="col">Heure</th>
                         <th scope="col">Tickets</th>
-                        <th scope="col">Attente moyenne (min)</th>
+                        <th scope="col">Attente avant appel (min)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -356,26 +337,17 @@ function exportCsv(rows: AnalyticsRow[]) {
 
 export function AnalyticsDashboard({ merchantId, initialData }: Props) {
     const prefersReduced = useReducedMotion()
-    const [selectedDay, setSelectedDay] = useState(() => {
-        const jsDay = new Date().getDay()
-        return jsDay === 0 ? 6 : jsDay - 1
-    })
-    const [presetIdx, setPresetIdx] = useState(3)     // default: all time
+    const [selectedDay, setSelectedDay] = useState(getParisWeekday)
+    const [period, setPeriod] = useState<AnalyticsPeriod>("all")
 
-    const PRESETS = useMemo(() => buildPresets(), [])
-    const activeRange = PRESETS[presetIdx].range
-
-    // TANSTACK: 'presetIdx' is part of the queryKey array. TanStack Query automatically 
-    // triggers a new request whenever this dependency changes.
     const { data: rows = [], isLoading, isError } = useQuery({
-        queryKey: ["analytics", merchantId, presetIdx],
+        queryKey: ["analytics", merchantId, period],
         queryFn: async () => {
-            const result = await getAnalyticsAction(activeRange)
+            const result = await getAnalyticsAction(period)
             if ("error" in result) throw new Error(result.error)
             return result.data
         },
-        // Only use SSR initialData for the default "all time" preset
-        initialData: presetIdx === 3 && initialData && initialData.length > 0 ? initialData : undefined,
+        initialData: period === "all" && initialData?.length ? initialData : undefined,
         staleTime: 5 * 60_000,
     })
 
@@ -404,22 +376,23 @@ export function AnalyticsDashboard({ merchantId, initialData }: Props) {
                     <h2 className="text-lg font-semibold text-text-primary">
                         Analyse du flux
                     </h2>
+                    <p className="text-sm text-text-secondary">Créneaux affichés à l’heure de Paris</p>
                     {/* Date range preset selector */}
                     <div
                         role="group"
                         aria-label="Plage de dates"
                         className="mt-2 flex flex-wrap gap-1"
                     >
-                        {PRESETS.map((preset, idx) => (
+                        {PERIODS.map((preset) => (
                             <button
-                                key={preset.label}
+                                key={preset.value}
                                 type="button"
-                                onClick={() => setPresetIdx(idx)}
-                                aria-pressed={presetIdx === idx}
+                                onClick={() => setPeriod(preset.value)}
+                                aria-pressed={period === preset.value}
                                 className={cn(
                                     "rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
-                                    presetIdx === idx
-                                        ? "bg-brand-primary text-text-inverse"
+                                    period === preset.value
+                                        ? "bg-brand-primary text-[var(--color-text-on-primary)]"
                                         : "border border-border-default bg-surface-card text-text-secondary hover:bg-surface-base hover:text-text-primary",
                                 )}
                             >
@@ -470,8 +443,8 @@ export function AnalyticsDashboard({ merchantId, initialData }: Props) {
             ) : rows.length === 0 ? (
                 <EmptyState
                     icon={<BarChart2 size={32} />}
-                    title="Pas encore de données"
-                    description="Les statistiques apparaîtront ici après votre premier service. Revenez demain !"
+                    title="Aucun ticket terminé"
+                    description="Essayez une autre période ou revenez après votre premier service."
                 />
             ) : (
                 <AnalyticsSummary rows={rows} maxCount={maxCount} />
@@ -487,7 +460,7 @@ export function AnalyticsDashboard({ merchantId, initialData }: Props) {
                         id="rush-title"
                         className="text-sm font-semibold text-text-primary"
                     >
-                        Courbe de rush — {DAY_LABELS_FULL[selectedDay ?? 0]}
+                        Tickets par heure — {DAY_LABELS_FULL[selectedDay]}
                     </h3>
 
                     <div
@@ -497,14 +470,14 @@ export function AnalyticsDashboard({ merchantId, initialData }: Props) {
                     >
                         {DAY_LABELS.map((label, idx) => (
                             <button
-                                key={idx}
+                                key={label}
                                 type="button"
                                 onClick={() => setSelectedDay(idx)}
                                 aria-pressed={selectedDay === idx}
                                 className={cn(
                                     "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
                                     selectedDay === idx
-                                        ? "bg-brand-primary text-text-inverse"
+                                        ? "bg-brand-primary text-[var(--color-text-on-primary)]"
                                         : "border border-border-default bg-surface-base text-text-secondary hover:bg-surface-card hover:text-text-primary",
                                 )}
                             >
@@ -578,11 +551,11 @@ function AnalyticsSummary({
 
     const stats = [
         {
-            label: "Total tickets (historique)",
+            label: "Tickets terminés",
             value: totalTickets.toLocaleString("fr-FR"),
         },
         {
-            label: "Attente moyenne",
+            label: "Attente moyenne avant appel",
             value: avgWait != null ? `${avgWait} min` : "—",
         },
         {

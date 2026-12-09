@@ -113,7 +113,7 @@ function JoinClient({ merchant, settings, token }: JoinClientProps) {
                         Scannez le QR code
                     </h1>
                     <p className="text-sm text-text-secondary">
-                        Présentez-vous au {wording.serviceDesk} et scannez le QR code affiché
+                        Présentez-vous {wording.toServiceDesk} et scannez le QR code affiché
                         pour {wording.joinCta.toLowerCase()}.
                     </p>
                 </div>

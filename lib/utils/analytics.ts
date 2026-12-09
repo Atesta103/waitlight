@@ -24,15 +24,23 @@ export function computeTotalTickets(rows: AnalyticsRow[]): number {
     return rows.reduce((acc, r) => acc + r.ticket_count, 0)
 }
 
-/**
- * Mean of avg_wait_minutes across rows that have a non-null value,
- * rounded to the nearest minute. Returns null when no row has wait data.
- */
+/** Ticket-weighted mean of the time from joining the queue to the first call. */
 export function computeAvgWait(rows: AnalyticsRow[]): number | null {
-    const withWait = rows.filter((r) => r.avg_wait_minutes != null)
-    if (withWait.length === 0) return null
-    const total = withWait.reduce((acc, r) => acc + (r.avg_wait_minutes ?? 0), 0)
-    return Math.round(total / withWait.length)
+    const { totalSeconds, sampleCount } = rows.reduce(
+        (totals, row) => ({
+            totalSeconds: totals.totalSeconds + row.total_wait_seconds,
+            sampleCount: totals.sampleCount + row.wait_sample_count,
+        }),
+        { totalSeconds: 0, sampleCount: 0 },
+    )
+    return sampleCount === 0 ? null : Math.round(totalSeconds / sampleCount / 60)
+}
+
+const parisWeekday = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", weekday: "short" })
+const weekdayIndex = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+export function getParisWeekday(date = new Date()): number {
+    return weekdayIndex.indexOf(parisWeekday.format(date))
 }
 
 /**
@@ -82,7 +90,7 @@ export function buildRushCurveData(
  * Does NOT touch the DOM — callers handle the Blob/download side.
  */
 export function buildCsvContent(rows: AnalyticsRow[]): string {
-    const header = "jour_semaine;heure;tickets;attente_moy_min\n"
+    const header = "jour_semaine;heure_paris;tickets_termines;attente_moy_avant_appel_min\n"
     const body = rows
         .map(
             (r) =>

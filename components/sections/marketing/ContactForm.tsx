@@ -25,9 +25,9 @@ function FieldWrapper({
 }) {
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={htmlFor} className="text-sm font-semibold text-[#111827]">
+            <label htmlFor={htmlFor} className="text-sm font-semibold text-text-primary">
                 {label}
-                {required && <span className="ml-1 text-[#6366F1]" aria-hidden="true">*</span>}
+                {required && <span className="ml-1 text-brand-primary" aria-hidden="true">*</span>}
             </label>
             {children}
             <AnimatePresence>
@@ -49,8 +49,8 @@ function FieldWrapper({
 }
 
 const INPUT_BASE =
-    "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
-const INPUT_NORMAL = "border-[#D1D5DB] focus:border-[#6366F1]"
+    "w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-text-primary placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-primary/25"
+const INPUT_NORMAL = "border-[#D1D5DB] focus:border-brand-primary"
 const INPUT_ERROR = "border-[#EF4444] focus:border-[#EF4444] focus:ring-[#EF4444]/25"
 
 /**
@@ -117,8 +117,8 @@ export function ContactForm() {
                     <CheckCircle2 size={40} className="text-[#16A34A]" />
                 </div>
                 <div>
-                    <h3 className="text-2xl font-black text-[#111827]">Message envoyé !</h3>
-                    <p className="mt-2 text-[#374151] text-sm leading-relaxed">
+                    <h3 className="text-2xl font-black text-text-primary">Message envoyé !</h3>
+                    <p className="mt-2 text-text-body text-sm leading-relaxed">
                         Merci pour votre message. Notre équipe vous répondra dès que possible à l&apos;adresse <strong>{fields.email}</strong>.
                     </p>
                 </div>
@@ -130,7 +130,7 @@ export function ContactForm() {
                         setConsent(false)
                         setCharCount(0)
                     }}
-                    className="text-sm font-semibold text-[#6366F1] hover:underline"
+                    className="text-sm font-semibold text-brand-primary hover:underline"
                 >
                     Envoyer un autre message
                 </button>
@@ -191,7 +191,7 @@ export function ContactForm() {
                     </select>
                     <ChevronDown
                         size={16}
-                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280]"
+                        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary"
                         aria-hidden="true"
                     />
                 </div>
@@ -239,10 +239,10 @@ export function ContactForm() {
                             className={cn(
                                 "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
                                 consent
-                                    ? "border-[#6366F1] bg-[#6366F1]"
+                                    ? "border-brand-primary bg-brand-primary"
                                     : errors.consent
                                       ? "border-[#EF4444]"
-                                      : "border-[#D1D5DB] group-hover:border-[#6366F1]",
+                                      : "border-[#D1D5DB] group-hover:border-brand-primary",
                             )}
                         >
                             {consent && (
@@ -252,9 +252,9 @@ export function ContactForm() {
                             )}
                         </div>
                     </div>
-                    <span className="text-sm text-[#374151] leading-snug">
+                    <span className="text-sm text-text-body leading-snug">
                         J&apos;accepte que mes informations soient utilisées pour traiter ma demande conformément à la{" "}
-                        <a href="/legal/privacy" className="text-[#6366F1] hover:underline font-medium" target="_blank" rel="noopener noreferrer">
+                        <a href="/legal/privacy" className="text-brand-primary hover:underline font-medium" target="_blank" rel="noopener noreferrer">
                             politique de confidentialité
                         </a>.
                     </span>
@@ -299,9 +299,9 @@ export function ContactForm() {
                     "inline-flex items-center justify-center gap-2 relative",
                     "w-full sm:w-auto sm:self-end",
                     "px-6 py-2.5 rounded-xl",
-                    "bg-[#6366F1] text-white text-sm font-semibold",
+                    "bg-brand-primary text-white text-sm font-semibold",
                     "shadow-[0_0_16px_rgba(99,102,241,0.3)]",
-                    "hover:bg-[#4F46E5] hover:shadow-[0_0_28px_rgba(99,102,241,0.45)]",
+                    "hover:bg-brand-primary-hover hover:shadow-[0_0_28px_rgba(99,102,241,0.45)]",
                     "transition-all duration-200",
                     "disabled:opacity-60 disabled:cursor-not-allowed",
                 )}

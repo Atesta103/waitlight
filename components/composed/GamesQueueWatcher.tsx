@@ -61,7 +61,7 @@ function GamesQueueWatcher({
 }: GamesQueueWatcherProps) {
     const queryClient = useQueryClient()
     const wording = getBusinessWording(businessType)
-    const serviceDesk = wording.serviceDesk
+    const toServiceDesk = wording.toServiceDesk
     const supabaseRef = useRef(createClient())
     const [toasts, setToasts] = useState<ToastItem[]>([])
     const toastIdRef = useRef(0)
@@ -158,7 +158,7 @@ function GamesQueueWatcher({
             addToast(
                 "called",
                 "C'est votre tour !",
-                `${displayCustomerName}, présentez-vous au ${serviceDesk}.`,
+                `${displayCustomerName}, présentez-vous ${toServiceDesk}.`,
             )
         }
 
@@ -169,7 +169,7 @@ function GamesQueueWatcher({
             Notification.permission === "granted"
         ) {
             new Notification("C'est votre tour !", {
-                body: `${displayCustomerName}, présentez-vous au ${serviceDesk}.`,
+                body: `${displayCustomerName}, présentez-vous ${toServiceDesk}.`,
                 icon: "/favicon.svg",
                 tag: "waitlight-turn",
             })
@@ -180,7 +180,7 @@ function GamesQueueWatcher({
         notificationChannels,
         notificationSound,
         addToast,
-        serviceDesk,
+        toServiceDesk,
     ])
 
     useEffect(() => {

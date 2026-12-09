@@ -69,7 +69,7 @@ const ALERTS_INIT_KEY = "waitlight_alerts_init_"
 function WaitClient({ merchant, ticketId }: WaitClientProps) {
     const queryClient = useQueryClient()
     const wording = getBusinessWording(merchant.business_type)
-    const serviceDesk = wording.serviceDesk
+    const { toServiceDesk, nearServiceDesk } = wording
     const [connectionState, setConnectionState] =
         useState<ConnectionState>("connected")
     const [acknowledgedFlag, setAcknowledgedFlag] = useState(false)
@@ -292,7 +292,7 @@ function WaitClient({ merchant, ticketId }: WaitClientProps) {
                 Notification.permission === "granted"
             ) {
                 new Notification("C'est votre tour !", {
-                    body: `${ticket.customer_name}, présentez-vous au ${serviceDesk}.`,
+                    body: `${ticket.customer_name}, présentez-vous ${toServiceDesk}.`,
                     icon: "/favicon.svg",
                     tag: "waitlight-turn",
                 })
@@ -308,7 +308,7 @@ function WaitClient({ merchant, ticketId }: WaitClientProps) {
                 calledReminderTimerRef.current = null
             }
         }
-    }, [ticket, calledReminderAcknowledged, merchant.settings, serviceDesk])
+    }, [ticket, calledReminderAcknowledged, merchant.settings, toServiceDesk])
 
     // Approaching notification
     useEffect(() => {
@@ -353,7 +353,7 @@ function WaitClient({ merchant, ticketId }: WaitClientProps) {
                     "Notification" in window &&
                     Notification.permission === "granted"
                 ) {
-                new Notification(`Vous approchez du ${serviceDesk}`, {
+                new Notification(`Vous approchez ${nearServiceDesk}`, {
                         body: `${ticket.customer_name}, votre tour approche.`,
                         icon: "/favicon.svg",
                         tag: "waitlight-approaching",
@@ -361,7 +361,7 @@ function WaitClient({ merchant, ticketId }: WaitClientProps) {
                 }
             }
         }
-    }, [ticket, position, estimatedWaitMinutes, merchant.settings, serviceDesk])
+    }, [ticket, position, estimatedWaitMinutes, merchant.settings, nearServiceDesk])
 
 
     if (ticketNotFound) {
